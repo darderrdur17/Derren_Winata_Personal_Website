@@ -17,6 +17,7 @@ const CATEGORY_BY_TECH: Record<string, string> = {
   CSS: "Frontend",
   "Node.js": "Backend",
   Go: "Backend",
+  "C++20": "Backend",
   Python: "Data · ML",
   SQL: "Data · ML",
   SQLite: "Data · ML",

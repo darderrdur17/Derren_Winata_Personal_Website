@@ -226,4 +226,19 @@ export const projects: Project[] = [
     // rather than a 404. Swap in the repo URL once it is published.
     href: GITHUB_URL,
   },
+  {
+    title: "Meridian",
+    summary:
+      "Paper-first C++20 BTC/USDT trading engine with a real market-data capture path, hard risk limits, and a dashboard - plus a gated live layer that still refuses to trade until every readiness check is set.",
+    insight:
+      "The hard constraint was not the trading signal, it was stopping unsafe ones: idempotent client order ids, a hash-chained audit log, a file-based kill switch, and a live gate that stays closed until the testnet, key-permission, reconciliation and capital-cap checks are all explicitly passed.",
+    outcomes: [
+      "Replayed 50,747 real Binance BTCUSDT events at 166 ns median latency",
+      "Kept 111 orders and 97 fills under hard risk limits with an audit-valid trail",
+      "Shipped a React dashboard, a sanitized demo dataset, and a GitHub Pages preview",
+      "Added a gated Binance Spot adapter, market-data staleness detection, health monitoring, and compliance records",
+    ],
+    tech: ["C++20", "CMake", "SQLite", "React", "TypeScript"],
+    href: "https://github.com/darderrdur17/meridian-paper-trading",
+  },
 ];
