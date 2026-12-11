@@ -64,6 +64,7 @@ export function HomeSelectedWork() {
                 description={p.summary}
                 tech={p.tech}
                 href={p.href}
+                source={p.source}
               />
             </li>
           ))}

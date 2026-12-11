@@ -48,6 +48,7 @@ const ProjectsPage = () => {
             insight={p.insight}
             tech={p.tech}
             href={p.href}
+            source={p.source}
           />
         ))}
       </div>

@@ -1,5 +1,3 @@
-import { GITHUB_URL } from "@/lib/links";
-
 export interface Project {
   title: string;
   summary: string;
@@ -7,6 +5,17 @@ export interface Project {
   outcomes: string[];
   tech: string[];
   href: string;
+  /**
+   * Set when the source repo is private and `href` therefore points at a live
+   * demo instead. Surfaces render a "Private source" note so a visitor is
+   * never left assuming a repo exists behind the link — a private repo URL
+   * 404s for everyone who is not the owner, which is exactly the broken-link
+   * failure this replaces.
+   *
+   * Omit it for public repos (and for projects whose `href` is a product site
+   * with no repo worth linking).
+   */
+  source?: "private";
 }
 
 /**
@@ -22,7 +31,7 @@ export interface Project {
  *     look-ups resolve projects by exact title.
  */
 /**
- * Homepage curation — the spotlight plus the four grid cards.
+ * Homepage curation — the spotlight plus the five grid cards.
  *
  * The homepage is an editorial edit, not a slice of `projects`: it leads with
  * the newest live builds and then the strongest analytics work, so a visitor
@@ -38,7 +47,7 @@ export const homeGridTitles = [
   "TennisIQ",
   "ViralIQ",
   "VisionCount",
-  "DDOG Earnings Tracker",
+  "Meridian",
 ] as const;
 
 export const projects: Project[] = [
@@ -69,6 +78,7 @@ export const projects: Project[] = [
     ],
     tech: ["Python", "FastAPI", "scikit-learn", "ECharts"],
     href: "https://apexiq-theta.vercel.app",
+    source: "private",
   },
   {
     title: "TennisIQ",
@@ -81,8 +91,9 @@ export const projects: Project[] = [
       "Held 64.7% winner accuracy on unseen seasons — 14.7 points over a coin flip",
       "Added Elo ratings, player comparison, and a live tracker of hit rate and Brier score",
     ],
-    tech: ["React", "Recharts", "Gradient Boosting"],
+    tech: ["Python", "FastAPI", "React", "Gradient Boosting"],
     href: "https://tennisiq-self.vercel.app",
+    source: "private",
   },
   {
     title: "ViralIQ",
@@ -96,8 +107,8 @@ export const projects: Project[] = [
       "Reported both the PR-AUC champion and the model that actually wins at the cutoff",
     ],
     tech: ["Python", "FastAPI", "CatBoost"],
-    // The repo is private, so this points at the live demo rather than a
-    // GitHub URL that would 404 for every visitor.
+    // The repo is public, but the demo is the better entry point: it shows the
+    // calibrated output and the model-comparison table without a checkout.
     href: "https://vercel-mu-ochre-19.vercel.app",
   },
   {
@@ -115,6 +126,22 @@ export const projects: Project[] = [
     tech: ["Python", "FastAPI", "ONNX Runtime", "React", "TypeScript"],
     // Private research repo; this is the live, public-safe upload demo.
     href: "https://wbapp-vrescrbv4bbwwobmgzdjzo.apps.workbuddy.host/?sharecode=OCBYTARI4K",
+    source: "private",
+  },
+  {
+    title: "Entity-Linkage Fraud Detection",
+    summary:
+      "IEEE-CIS fraud study asking whether entity-linkage signals beat a transaction-level model — four pipelines, a time-based split, and a cost-based recommendation.",
+    insight:
+      "Entity linkage did not improve ranking: ROC-AUC fell from 0.878 to 0.860. It did improve PR-AUC (0.445 → 0.451) and precision at a fixed 60% recall threshold (0.235 → 0.293). The two rule-based pipelines reached near-total recall only by flagging 94.3% and 99.8% of all traffic, which makes them useless as standalone triggers — so the recommendation was to keep the transaction model as the ranker and treat linkage as a review-queue add-on.",
+    outcomes: [
+      "Compared four pipelines on 118,108 chronologically held-out transactions",
+      "Lifted precision at 60% recall from 0.235 to 0.293, cutting illustrative review cost by ~$100,600",
+      "Rejected the entity-only rules as deployable triggers — they flag 94–99% of traffic",
+    ],
+    tech: ["Python", "Jupyter Notebook", "scikit-learn"],
+    href: "https://trackd-entity-linkage-fraud.vercel.app",
+    source: "private",
   },
   {
     title: "EQ-5D-5L TTO Research Tool",
@@ -194,7 +221,7 @@ export const projects: Project[] = [
       "Visualized predictive analytics with Recharts",
     ],
     tech: ["React 18", "Supabase", "Recharts"],
-    href: GITHUB_URL,
+    href: "https://github.com/darderrdur17/sunnystep-strides",
   },
   {
     title: "UNR Website Redesign",
@@ -209,22 +236,6 @@ export const projects: Project[] = [
     ],
     tech: ["HTML", "CSS", "JavaScript"],
     href: "https://github.com/darderrdur17/unr-website",
-  },
-  {
-    title: "Halal Food Landscape",
-    summary:
-      "Singapore halal registry (MUIS) data pipeline validating 2,695+ establishments with 99.72% address coverage.",
-    insight:
-      "I focused on coverage and trust: ingest MUIS (Singapore's halal registry) listings, validate addresses, and produce a landscape dataset that is actually usable for analysis rather than a raw scrape.",
-    outcomes: [
-      "Processed 2,695+ establishments from MUIS source data",
-      "Reached 99.72% address coverage through validation",
-      "Used Python, Pandas, and Selenium for collection and cleanup",
-    ],
-    tech: ["Python", "Pandas", "Selenium"],
-    // The Halal pipeline has no public repo yet, so this points at the profile
-    // rather than a 404. Swap in the repo URL once it is published.
-    href: GITHUB_URL,
   },
   {
     title: "Meridian",

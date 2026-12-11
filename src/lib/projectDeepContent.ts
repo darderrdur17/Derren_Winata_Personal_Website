@@ -38,8 +38,8 @@ const PROBLEM_BY_TITLE: Record<string, string> = {
     "Marketing teams were spending hours a week on briefs and content calendars. The question was whether autonomous agents, scheduled runs, and a small prediction layer could compress that into a daily operating rhythm.",
   "UNR Website Redesign":
     "A university site has to serve applicants, current students, and staff at once, and unr.ac.id was doing it in one flat, monolingual layer. The prototype had to prove a structure could carry all three.",
-  "Halal Food Landscape":
-    "MUIS publishes data, but address coverage was patchy. The work was ingesting, cleaning, and validating every record so the dataset was actually usable for downstream analytics — not just a raw scrape.",
+  "Entity-Linkage Fraud Detection":
+    "The IEEE-CIS fraud benchmark is usually reported as a leaderboard number, which hides the question that matters operationally: does knowing who a transaction is connected to actually beat scoring the transaction on its own? Answering that needed four comparable pipelines and a cost-based decision, not another AUC.",
   Meridian:
     "Paper trading systems usually show a happy path: a signal, an order, and a fill. The real problem was proving that unsafe orders cannot slip through. That meant replaying a real market tape with an idempotent order state machine, hard risk limits, a file-based kill switch, an audit chain that can detect truncation, and a separate live gate that stays closed until every readiness check is explicitly passed.",
 };
@@ -69,8 +69,8 @@ const APPROACH_BY_TITLE: Record<string, string> = {
     "Connected React 18, Supabase, and an automation layer with autonomous agents. Schedulers delivered daily briefs and weekly performance views without manual prep.",
   "UNR Website Redesign":
     "Prototyped eight-plus pages in plain HTML/CSS/JS with no build step: bilingual content, a program filter, a testimonial slider, and a mobile drawer — all with scroll reveals that respect prefers-reduced-motion.",
-  "Halal Food Landscape":
-    "Built an end-to-end Python/Pandas pipeline that scraped, cleaned, and validated 2,695+ establishments — 99.72% address coverage, 100% postal code coverage across 28 districts.",
+  "Entity-Linkage Fraud Detection":
+    "Built four pipelines over a time-based split — two transaction-level models (P1/P2) and two entity-linkage rule pipelines (P3/P4) — then compared them on ranking, PR-AUC, and precision at a fixed 60% recall review threshold, converting the precision gain into an illustrative review-cost saving. All scoring ran on 118,108 chronologically held-out transactions.",
   Meridian:
     "Built the system in layers. A C++20 replay core emits real Binance BTCUSDT trades through a single-producer ring buffer; an exchange interface isolates the simulated adapter from the gated Binance Spot adapter; an order manager keeps client-order-id idempotency and PnL in SQLite; a reconciler compares local and exchange state; and a hash-chained audit log records every transition. The React dashboard exposes orders, fills, PnL, latency and audit events, while a gated live app adds signed REST and WebSocket access, feed-staleness detection, health monitoring and compliance records behind an explicit gate.",
 };

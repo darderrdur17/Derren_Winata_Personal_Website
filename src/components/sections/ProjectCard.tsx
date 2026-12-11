@@ -21,6 +21,8 @@ export interface ProjectCardProps {
   imageSrc?: string;
   imageAlt?: string;
   metric?: string;
+  /** Set when the source repo is private, so the card can say so. */
+  source?: "private";
   className?: string;
 }
 
@@ -33,17 +35,19 @@ export function ProjectCard({
   imageSrc,
   imageAlt,
   metric,
+  source,
   className,
 }: ProjectCardProps) {
   const { ref, visible } = useReveal<HTMLAnchorElement>();
   const external = href.startsWith("http");
+  const privateSource = source === "private";
   return (
     <a
       ref={ref}
       href={href}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
-      aria-label={`${title} — ${category}`}
+      aria-label={`${title} — ${category}${privateSource ? " (private repo, live demo)" : ""}`}
       className={cn(
         "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card/40",
         "transition-[box-shadow,border-color,background-color] duration-300 hover:border-primary/40 hover:bg-card",
@@ -101,16 +105,23 @@ export function ProjectCard({
         <p className="text-sm leading-relaxed text-muted-foreground">
           {description}
         </p>
-        <ul className="mt-auto flex flex-wrap gap-1.5 pt-2">
-          {tech.map((t) => (
-            <li
-              key={t}
-              className="font-mono text-[0.7rem] text-muted-foreground/80"
-            >
-              {t}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-auto flex flex-col gap-1.5 pt-2">
+          <ul className="flex flex-wrap gap-1.5">
+            {tech.map((t) => (
+              <li
+                key={t}
+                className="font-mono text-[0.7rem] text-muted-foreground/80"
+              >
+                {t}
+              </li>
+            ))}
+          </ul>
+          {privateSource && (
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/60">
+              Private repo
+            </p>
+          )}
+        </div>
       </div>
     </a>
   );

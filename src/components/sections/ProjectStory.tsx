@@ -27,6 +27,8 @@ export interface ProjectStoryProps {
   tech: string[];
   href?: string;
   ctaLabel?: string;
+  /** Set when the source repo is private — renders a note beside the CTA. */
+  source?: "private";
   className?: string;
 }
 
@@ -62,6 +64,7 @@ export function ProjectStory({
   tech,
   href,
   ctaLabel,
+  source,
   className,
 }: ProjectStoryProps) {
   const { ref, visible } = useReveal<HTMLDivElement>();
@@ -133,7 +136,7 @@ export function ProjectStory({
         {href && (() => {
           const derived = deriveCtaLabel(href);
           return (
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
@@ -146,6 +149,11 @@ export function ProjectStory({
                   className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </a>
+              {source === "private" && (
+                <span className="rounded-full border border-border/60 bg-card/40 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
+                  Private repo · demo only
+                </span>
+              )}
             </div>
           );
         })()}
