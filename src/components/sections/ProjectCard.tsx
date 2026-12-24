@@ -1,53 +1,70 @@
-import { ArrowUpRight } from "lucide-react";
+import { useId } from "react";
+import { ArrowUpRight, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useReveal } from "@/lib/hooks/useReveal";
+import { deriveCtaLabel } from "@/lib/cta";
+import { PRIVATE_CASE_STUDY_NOTE } from "@/data/projects";
 
 /**
- * Project card used on the homepage selected-work grid.
+ * Project card used on the homepage selected-work grid and the /projects
+ * "Selected projects" grid.
  *
  * Design rules:
- * - Title and tech are immediately scannable; the insight stays a one-liner.
+ * - Title and outcome are immediately scannable; proof points sit below.
+ * - The title link is stretched over the card (one click target), while the
+ *   repo link sits above it (z-10) so both remain independently clickable.
  * - Hover reveals an arrow, subtle elevation, and an accent border.
- * - Visual + role chip on top, body below.
+ * - Private sources are labelled: a demo-only private repo says so, and a
+ *   private project with no public link renders the on-request note instead.
  *
  * Pure presentation: pulls data from props. No router coupling.
  */
 export interface ProjectCardProps {
   title: string;
   category: string;
-  description: string;
+  outcome: string;
+  role: string;
+  proof: string[];
   tech: string[];
-  href: string;
+  /** Verified live/demo link. */
+  href?: string;
+  /** Public repository link (only when the repo is public). */
+  repoHref?: string;
+  /** Set when the source repo is private. */
+  source?: "private";
   imageSrc?: string;
   imageAlt?: string;
-  metric?: string;
-  /** Set when the source repo is private, so the card can say so. */
-  source?: "private";
+  tier?: "featured" | "selected";
   className?: string;
 }
 
 export function ProjectCard({
   title,
   category,
-  description,
+  outcome,
+  role,
+  proof,
   tech,
   href,
+  repoHref,
+  source,
   imageSrc,
   imageAlt,
-  metric,
-  source,
+  tier = "selected",
   className,
 }: ProjectCardProps) {
-  const { ref, visible } = useReveal<HTMLAnchorElement>();
-  const external = href.startsWith("http");
+  const { ref, visible } = useReveal<HTMLElement>();
+  const titleId = useId();
   const privateSource = source === "private";
+  const featured = tier === "featured";
+  const hasDemo = Boolean(href);
+  const demoLabel = href ? deriveCtaLabel(href) : "";
+  const noPublicLink = !href && !repoHref;
+
   return (
-    <a
+    <article
       ref={ref}
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      aria-label={`${title} — ${category}${privateSource ? " (private repo, live demo)" : ""}`}
+      aria-labelledby={titleId}
       className={cn(
         "group relative flex h-full flex-col overflow-hidden rounded-xl border border-border/60 bg-card/40",
         "transition-[box-shadow,border-color,background-color] duration-300 hover:border-primary/40 hover:bg-card",
@@ -56,20 +73,35 @@ export function ProjectCard({
         className
       )}
     >
-      <div className="relative h-36 overflow-hidden bg-muted/40">
+      <div
+        className={cn(
+          "relative overflow-hidden bg-muted/40",
+          featured ? "h-44" : "h-36"
+        )}
+      >
         {imageSrc ? (
           <img
             src={imageSrc}
             alt={imageAlt ?? ""}
+            width={1280}
+            height={800}
             loading="lazy"
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/15 to-primary/5">
-            <span className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-primary/80">
-              {category}
-            </span>
+            {privateSource ? (
+              <Lock
+                size={26}
+                aria-hidden="true"
+                className="text-primary/45"
+              />
+            ) : (
+              <span className="font-mono text-[0.7rem] uppercase tracking-[0.22em] text-primary/80">
+                {category}
+              </span>
+            )}
             <div
               className="pointer-events-none absolute inset-0 opacity-[0.05]"
               aria-hidden="true"
@@ -82,11 +114,6 @@ export function ProjectCard({
           </div>
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/85 via-background/15 to-transparent" />
-        {metric && (
-          <span className="absolute bottom-3 left-4 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-foreground/90">
-            {metric}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
@@ -94,18 +121,65 @@ export function ProjectCard({
           <span className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-primary/80">
             {category}
           </span>
-          <ArrowUpRight
-            className="text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
-            size={16}
-          />
+          {hasDemo && (
+            <ArrowUpRight
+              aria-hidden="true"
+              className="text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+              size={16}
+            />
+          )}
         </div>
-        <h3 className="text-balance text-lg font-semibold leading-tight text-foreground transition-colors group-hover:text-primary">
-          {title}
+
+        <h3
+          id={titleId}
+          className={cn(
+            "text-balance font-semibold leading-tight text-foreground transition-colors group-hover:text-primary",
+            featured ? "text-xl" : "text-lg"
+          )}
+        >
+          {href ? (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${title}: ${demoLabel}`}
+              className="after:absolute after:inset-0 after:content-['']"
+            >
+              {title}
+            </a>
+          ) : (
+            title
+          )}
         </h3>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          {description}
+
+        <p className="text-sm leading-relaxed text-muted-foreground">{outcome}</p>
+
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-primary/80">
+            Role
+          </span>
+          <span className="mx-1.5 text-border" aria-hidden="true">
+            /
+          </span>
+          <span className="text-foreground/75">{role}</span>
         </p>
-        <div className="mt-auto flex flex-col gap-1.5 pt-2">
+
+        <ul className="space-y-1.5">
+          {proof.map((item) => (
+            <li
+              key={item}
+              className="flex gap-2 text-xs leading-relaxed text-foreground/85"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-1.5 inline-block h-1 w-1 flex-shrink-0 rounded-full bg-primary"
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto flex flex-col gap-2 pt-2">
           <ul className="flex flex-wrap gap-1.5">
             {tech.map((t) => (
               <li
@@ -116,13 +190,50 @@ export function ProjectCard({
               </li>
             ))}
           </ul>
-          {privateSource && (
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/60">
-              Private repo
+
+          {(href || repoHref) && (
+            <div className="relative z-10 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              {href && (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${title}: ${demoLabel}`}
+                  className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
+                >
+                  {demoLabel}
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              )}
+              {repoHref && (
+                <a
+                  href={repoHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${title}: view source on GitHub`}
+                  className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-primary hover:underline"
+                >
+                  {deriveCtaLabel(repoHref)}
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
+
+          {privateSource && hasDemo && (
+            <p className="flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/70">
+              <Lock size={11} aria-hidden="true" />
+              Private repo · demo only
+            </p>
+          )}
+          {noPublicLink && (
+            <p className="flex items-center gap-1.5 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground/70">
+              <Lock size={11} aria-hidden="true" />
+              {PRIVATE_CASE_STUDY_NOTE}
             </p>
           )}
         </div>
       </div>
-    </a>
+    </article>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { categoryFromTech } from "./projectMeta";
+import { categoryFromTech, PROJECT_CATEGORIES } from "./projectMeta";
 import { projects } from "@/data/projects";
 
 describe("categoryFromTech", () => {
@@ -23,6 +23,12 @@ describe("categoryFromTech", () => {
   it("classifies every project's lead technology without falling back", () => {
     for (const p of projects) {
       expect(categoryFromTech(p.tech[0])).not.toBe("Build");
+    }
+  });
+
+  it("gives every project an explicit category from the allowed set", () => {
+    for (const p of projects) {
+      expect(PROJECT_CATEGORIES).toContain(p.category);
     }
   });
 });

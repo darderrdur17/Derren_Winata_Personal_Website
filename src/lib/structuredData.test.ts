@@ -10,13 +10,15 @@ describe("projectsItemList", () => {
     list.itemListElement.forEach((item, i) => {
       expect(item.position).toBe(i + 1);
       expect(item.name).toBe(projects[i].title);
-      expect(item.url).toBe(projects[i].href);
+      expect(item.description).toBe(projects[i].outcome);
+      // Demo link first, then public repo; private case studies have neither.
+      expect(item.url).toBe(projects[i].href ?? projects[i].repoHref);
     });
   });
 
-  it("starts with the first curated project", () => {
+  it("starts with the first featured project", () => {
     const list = projectsItemList();
-    expect(list.itemListElement[0].name).toBe("360 Cogni");
+    expect(list.itemListElement[0].name).toBe("Veil");
   });
 });
 

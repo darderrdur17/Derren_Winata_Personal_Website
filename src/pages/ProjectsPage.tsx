@@ -2,18 +2,19 @@ import { ArrowUpRight } from "lucide-react";
 import PageShell from "@/components/PageShell";
 import { Container } from "@/components/sections/Container";
 import { SectionHeader } from "@/components/sections/SectionHeader";
+import { ProjectCard } from "@/components/sections/ProjectCard";
 import { ProjectStory } from "@/components/sections/ProjectStory";
 import { useDocumentMeta } from "@/lib/hooks/useDocumentMeta";
 import { routeMeta } from "@/lib/site";
-import { projects } from "@/data/projects";
-import { categoryFromTech } from "@/lib/projectMeta";
+import { featuredProjects, selectedProjects } from "@/data/projects";
 import { approachFor, problemFor } from "@/lib/projectDeepContent";
 import { projectsItemList } from "@/lib/structuredData";
 
 /**
- * The case-study page. Per-project narrative copy (problem / approach) lives in
- * `@/lib/projectDeepContent` rather than inline here, so it sits beside the
- * other project data and can be covered by a test.
+ * The case-study page: the three featured projects in ranked order as full
+ * stories, then the selected projects as cards. Per-project narrative copy
+ * (problem / approach) lives in `@/lib/projectDeepContent` rather than inline
+ * here, so it sits beside the other project data and can be covered by a test.
  */
 const ProjectsPage = () => {
   useDocumentMeta({
@@ -30,28 +31,64 @@ const ProjectsPage = () => {
             as="h1"
             eyebrow="Projects"
             title="Selected work, in depth."
-            lede="Each project below is the deep cut — problem, approach, and outcome. The homepage spotlight just shows the headline."
+            lede="Three featured builds in ranked order, then the selected work that backs them up: problem, approach, and proof for each."
           />
         </Container>
       </section>
 
-      <div className="pb-12">
-        {projects.map((p, idx) => (
+      <div>
+        {featuredProjects.map((p, idx) => (
           <ProjectStory
             key={p.title}
-            eyebrow={`Project ${String(idx + 1).padStart(2, "0")} · ${categoryFromTech(p.tech[0])}`}
+            eyebrow={`Featured ${String(idx + 1).padStart(2, "0")} · ${p.category}`}
             title={p.title}
             context={p.summary}
             problem={problemFor(p.title)}
             approach={approachFor(p.title)}
-            outcomes={p.outcomes}
+            proof={p.proof}
             insight={p.insight}
+            role={p.role}
             tech={p.tech}
             href={p.href}
+            repoHref={p.repoHref}
             source={p.source}
+            imageSrc={p.imageSrc}
+            imageAlt={p.imageAlt}
           />
         ))}
       </div>
+
+      <section aria-label="Selected projects" className="relative pb-16">
+        <Container>
+          <div className="flex items-center gap-3">
+            <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-primary">
+              Selected projects
+            </h2>
+            <span className="hairline flex-1" aria-hidden="true" />
+          </div>
+
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedProjects.map((p) => (
+              <li key={p.title}>
+                <ProjectCard
+                  title={p.title}
+                  category={p.category}
+                  outcome={p.outcome}
+                  role={p.role}
+                  proof={p.proof}
+                  tech={p.tech}
+                  href={p.href}
+                  repoHref={p.repoHref}
+                  source={p.source}
+                  imageSrc={p.imageSrc}
+                  imageAlt={p.imageAlt}
+                  tier="selected"
+                />
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
 
       <section className="relative pb-24">
         <Container>
@@ -72,6 +109,7 @@ const ProjectsPage = () => {
               github.com/darderrdur17
               <ArrowUpRight
                 size={14}
+                aria-hidden="true"
                 className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </a>

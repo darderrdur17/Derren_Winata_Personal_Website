@@ -1,24 +1,75 @@
 import { describe, it, expect } from "vitest";
-import { projects, homeGridTitles, homeSpotlightTitle } from "./projects";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  projects,
+  featuredProjects,
+  selectedProjects,
+  PRIVATE_CASE_STUDY_NOTE,
+} from "./projects";
+import { PROJECT_CATEGORIES } from "@/lib/projectMeta";
 
 describe("projects — curated portfolio data", () => {
-  it("keeps the flagship first — JSON-LD and the homepage spotlight key off it", () => {
-    expect(projects[0].title).toBe("360 Cogni");
+  it("selects 6 to 8 projects: 3 featured first, then 3 to 5 selected", () => {
+    expect(projects.length).toBeGreaterThanOrEqual(6);
+    expect(projects.length).toBeLessThanOrEqual(8);
+    expect(featuredProjects).toHaveLength(3);
+    expect(selectedProjects.length).toBeGreaterThanOrEqual(3);
+    expect(selectedProjects.length).toBeLessThanOrEqual(5);
+    // Featured entries must come first, in ranked order.
+    expect(projects.slice(0, 3).every((p) => p.tier === "featured")).toBe(true);
+    expect(projects.slice(3).every((p) => p.tier === "selected")).toBe(true);
   });
 
-  it("gives every project the full story shape", () => {
+  it("gives every project the full entry shape", () => {
     for (const p of projects) {
       expect(p.title.trim().length).toBeGreaterThan(0);
+      expect(p.outcome.trim().length).toBeGreaterThan(0);
+      expect(p.role.trim().length).toBeGreaterThan(0);
       expect(p.summary.trim().length).toBeGreaterThan(0);
       expect(p.insight.trim().length).toBeGreaterThan(0);
-      expect(p.outcomes.length).toBeGreaterThanOrEqual(3);
+      // One or two verified proof points, never a wall of bullets.
+      expect(p.proof.length).toBeGreaterThanOrEqual(1);
+      expect(p.proof.length).toBeLessThanOrEqual(2);
       expect(p.tech.length).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it("links every project to a real, absolute URL", () => {
+  it("uses a known category label", () => {
     for (const p of projects) {
-      expect(p.href).toMatch(/^https:\/\/.+/);
+      expect(PROJECT_CATEGORIES).toContain(p.category);
+    }
+  });
+
+  it("links every project somewhere public, unless it is a labelled private case study", () => {
+    for (const p of projects) {
+      const url = p.href ?? p.repoHref;
+      if (url) {
+        expect(url).toMatch(/^https:\/\/.+/);
+      } else {
+        // No public link is only allowed for a private case study that the UI
+        // labels "Private case study, available on request".
+        expect(p.source).toBe("private");
+        expect(PRIVATE_CASE_STUDY_NOTE).toBe(
+          "Private case study, available on request"
+        );
+      }
+    }
+  });
+
+  it("never sends a private-source project to a github.com URL or a repo link", () => {
+    // A private repo URL 404s for every visitor who is not the owner — the
+    // exact broken-link failure this field exists to prevent.
+    for (const p of projects.filter((p) => p.source === "private")) {
+      expect(p.repoHref).toBeUndefined();
+      expect(p.href ?? "").not.toMatch(/github\.com/i);
+    }
+  });
+
+  it("only sets repoHref on a public github.com URL", () => {
+    for (const p of projects.filter((p) => p.repoHref)) {
+      expect(p.repoHref).toMatch(/^https:\/\/github\.com\/.+/);
+      expect(p.source).not.toBe("private");
     }
   });
 
@@ -27,27 +78,13 @@ describe("projects — curated portfolio data", () => {
     expect(new Set(titles).size).toBe(titles.length);
   });
 
-  it("never sends a private-source project to a github.com URL", () => {
-    // A private repo URL 404s for every visitor who is not the owner — the
-    // exact broken-link failure this field exists to prevent. If a repo goes
-    // private, `href` has to move to a demo and `source` has to say so.
-    for (const p of projects.filter((p) => p.source === "private")) {
-      expect(p.href).not.toMatch(/github\.com/i);
-    }
-  });
-
-  it("links every private-source project somewhere a visitor can actually go", () => {
-    for (const p of projects.filter((p) => p.source === "private")) {
-      expect(p.href).toMatch(/^https:\/\/.+/);
-    }
-  });
-
-  it("resolves every homepage pick — the grid non-null asserts these", () => {
-    // The homepage looks each title up and asserts non-null, so a rename or a
-    // removal that forgets the curation list is a render-time crash rather than
-    // a test failure. This converts it back into a test failure.
-    for (const title of [homeSpotlightTitle, ...homeGridTitles]) {
-      expect(projects.some((p) => p.title === title)).toBe(true);
+  it("points every screenshot at a file that exists in public/", () => {
+    for (const p of projects.filter((p) => p.imageSrc)) {
+      expect(p.imageSrc).toMatch(/^\/images\/projects\/.+\.(jpg|jpeg|png|webp)$/);
+      expect(
+        existsSync(resolve(process.cwd(), "public", p.imageSrc!.slice(1)))
+      ).toBe(true);
+      expect((p.imageAlt ?? "").trim().length).toBeGreaterThan(0);
     }
   });
 });
