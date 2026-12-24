@@ -8,7 +8,7 @@
  * used — never invented statistics.
  */
 
-import { projects } from "@/data/projects";
+import { primaryHref, projects } from "@/data/projects";
 import { siteConfig, siteRoutes } from "@/lib/site";
 
 const origin = () => siteConfig.canonicalOrigin.replace(/\/$/, "");
@@ -22,13 +22,17 @@ export function projectsItemList() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Selected projects by Derren Winata",
-    itemListElement: projects.map((p, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      name: p.title,
-      description: p.summary,
-      url: p.href,
-    })),
+    itemListElement: projects.map((p, i) => {
+      const url = primaryHref(p);
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        name: p.title,
+        description: p.outcome,
+        // A private case study with no public link has no URL to advertise.
+        ...(url ? { url } : {}),
+      };
+    }),
   };
 }
 

@@ -101,11 +101,11 @@ export const siteRoutes = [
   {
     path: "/projects",
     label: "Projects",
-    blurb: `${numberWord(projectCount)} in-depth case studies`,
+    blurb: `${numberWord(projectCount)} projects, three featured`,
     // 53 chars
     title: "Projects — Full-Stack, AI & Data Work | Derren Winata",
-    // 152 chars
-    description: `${numberWord(projectCount)} projects — cognitive health, sports forecasting, trading systems, computer vision, and virality modelling. Problem, approach, outcome for each.`,
+    // 129 chars
+    description: `${numberWord(projectCount)} projects: encrypted chat, trading systems, AI agents, realtime games, and exam practice. Problem, approach, proof for each.`,
   },
   {
     path: "/certifications",

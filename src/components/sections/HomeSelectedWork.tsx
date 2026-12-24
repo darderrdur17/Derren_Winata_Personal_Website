@@ -4,25 +4,24 @@ import { Container } from "@/components/sections/Container";
 import { SectionHeader } from "@/components/sections/SectionHeader";
 import { ProjectCard } from "@/components/sections/ProjectCard";
 import { ProjectSpotlight } from "@/components/sections/ProjectSpotlight";
-import { projects, homeGridTitles, homeSpotlightTitle } from "@/data/projects";
-import { categoryFromTech } from "@/lib/projectMeta";
+import { featuredProjects, selectedProjects } from "@/data/projects";
+import { approachFor, problemFor } from "@/lib/projectDeepContent";
 import { siteConfig } from "@/lib/site";
 
 /**
- * 02 — Selected Work.
+ * 02 - Selected Work.
  *
- * One ProjectSpotlight (the strongest story: 360 Cogni), then a small grid
- * of ProjectCards for the rest. The deep "Problem → Approach → Outcome →
- * Insight" storytelling lives on /projects so the homepage rhythm stays
- * scannable.
+ * Three featured projects in ranked order (the lead as a spotlight, the next
+ * two as cards), then the selected projects. The deep Problem -> Approach ->
+ * Proof storytelling for the featured three lives on /projects so the homepage
+ * rhythm stays scannable.
  *
- * Which projects appear here is an editorial choice, defined in
- * `@/data/projects` as `homeSpotlightTitle` / `homeGridTitles` so that
- * `projects.test.ts` can prove every pick still resolves.
+ * Which projects appear here is an editorial choice defined by `tier` in
+ * `@/data/projects`; `projects.test.ts` proves the tier counts and ordering.
  */
 export function HomeSelectedWork() {
-  const spotlight = projects.find((p) => p.title === homeSpotlightTitle)!;
-  const rest = homeGridTitles.map((title) => projects.find((p) => p.title === title)!);
+  const [lead, ...otherFeatured] = featuredProjects;
+  const selected = selectedProjects;
 
   return (
     <section
@@ -34,37 +33,73 @@ export function HomeSelectedWork() {
         <SectionHeader
           eyebrow="02 · Selected work"
           title="Proof of work, not a checklist."
-          lede="The strongest projects from the past two years. Each one lives somewhere — open source, in production, or both."
+          lede="Three featured builds, ranked, then the selected work that backs them up. Every claim below traces to a README, a test run, or a live product."
         />
 
         <div className="mt-12">
           <ProjectSpotlight
-            title={spotlight.title}
-            company="360 Cogni"
-            href={spotlight.href}
-            metric="Live · 1,000+ target users"
-            imageSrc="/images/360cogni.jpeg"
-            imageAlt="360 Cogni cognitive health platform"
-            summary={spotlight.summary}
-            problem="Cognitive screening tools were either clinical or generic — nothing for families trying to act early."
-            approach="Defined scope across screening, brain training, and caregiver tools. Shipped the MVP at 360cogni.com with 5+ UX flows."
-            outcomes={spotlight.outcomes}
-            insight={spotlight.insight}
-            tech={spotlight.tech}
-            ctaLabel="Open 360cogni.com"
+            title={lead.title}
+            category={lead.category}
+            outcome={lead.outcome}
+            role={lead.role}
+            metric="Featured 01"
+            href={lead.href}
+            repoHref={lead.repoHref}
+            source={lead.source}
+            imageSrc={lead.imageSrc}
+            imageAlt={lead.imageAlt}
+            problem={problemFor(lead.title)}
+            approach={approachFor(lead.title)}
+            proof={lead.proof}
+            insight={lead.insight}
+            tech={lead.tech}
           />
         </div>
 
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {rest.map((p) => (
+        <ul className="mt-6 grid gap-4 md:grid-cols-2">
+          {otherFeatured.map((p) => (
             <li key={p.title}>
               <ProjectCard
                 title={p.title}
-                category={categoryFromTech(p.tech[0])}
-                description={p.summary}
+                category={p.category}
+                outcome={p.outcome}
+                role={p.role}
+                proof={p.proof}
                 tech={p.tech}
                 href={p.href}
+                repoHref={p.repoHref}
                 source={p.source}
+                imageSrc={p.imageSrc}
+                imageAlt={p.imageAlt}
+                tier="featured"
+              />
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-14 flex items-center gap-3">
+          <h3 className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-primary">
+            Selected projects
+          </h3>
+          <span className="hairline flex-1" aria-hidden="true" />
+        </div>
+
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {selected.map((p) => (
+            <li key={p.title}>
+              <ProjectCard
+                title={p.title}
+                category={p.category}
+                outcome={p.outcome}
+                role={p.role}
+                proof={p.proof}
+                tech={p.tech}
+                href={p.href}
+                repoHref={p.repoHref}
+                source={p.source}
+                imageSrc={p.imageSrc}
+                imageAlt={p.imageAlt}
+                tier="selected"
               />
             </li>
           ))}
@@ -78,6 +113,7 @@ export function HomeSelectedWork() {
             Read the full case studies
             <ArrowRight
               size={14}
+              aria-hidden="true"
               className="transition-transform duration-300 group-hover:translate-x-0.5"
             />
           </Link>
@@ -90,6 +126,7 @@ export function HomeSelectedWork() {
             {siteConfig.social.github.replace("https://", "")}
             <ArrowRight
               size={14}
+              aria-hidden="true"
               className="transition-transform duration-300 group-hover:translate-x-0.5"
             />
           </a>

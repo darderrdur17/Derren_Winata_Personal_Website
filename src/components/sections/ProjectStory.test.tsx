@@ -3,13 +3,14 @@ import { render, screen } from "@testing-library/react";
 import { ProjectStory } from "./ProjectStory";
 
 const baseProps = {
-  eyebrow: "Project 01 · Frontend",
+  eyebrow: "Featured 01 · Security",
   title: "Test Project",
   context: "A short context line.",
   problem: "The problem statement.",
   approach: "The approach taken.",
-  outcomes: ["Outcome one", "Outcome two"],
+  proof: ["Proof one", "Proof two"],
   insight: "A useful insight.",
+  role: "Engineering",
   tech: ["React", "TypeScript"],
 };
 
@@ -38,6 +39,39 @@ describe("ProjectStory CTA label", () => {
 
   it("renders no CTA link when href is absent", () => {
     render(<ProjectStory {...baseProps} />);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("renders a separate public repo link alongside the demo link", () => {
+    render(
+      <ProjectStory
+        {...baseProps}
+        href="https://example.com/demo"
+        repoHref="https://github.com/darderrdur17/repo"
+      />
+    );
+    expect(screen.getByRole("link", { name: /Visit live site/i })).toHaveAttribute(
+      "href",
+      "https://example.com/demo"
+    );
+    expect(screen.getByRole("link", { name: /View source on GitHub/i })).toHaveAttribute(
+      "href",
+      "https://github.com/darderrdur17/repo"
+    );
+  });
+
+  it("labels a private source with a demo as private repo, demo only", () => {
+    render(
+      <ProjectStory {...baseProps} href="https://example.com/demo" source="private" />
+    );
+    expect(screen.getByText(/Private repo · demo only/i)).toBeInTheDocument();
+  });
+
+  it("labels a private source with no public link as an on-request case study", () => {
+    render(<ProjectStory {...baseProps} source="private" />);
+    expect(
+      screen.getByText(/Private case study, available on request/i)
+    ).toBeInTheDocument();
     expect(screen.queryByRole("link")).toBeNull();
   });
 });
