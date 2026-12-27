@@ -52,7 +52,7 @@ export const PRIVATE_CASE_STUDY_NOTE = "Private case study, available on request
  * order, then the selected projects. Invariants (guarded by
  * `projects.test.ts`):
  *   - Exactly three `featured` entries, all before any `selected` entry.
- *   - Six to eight entries total.
+ *   - Six to ten entries total, with three to seven selected.
  *   - Titles are unique — deep-content look-ups resolve by exact title.
  *   - A private-source entry never carries a github.com link or a `repoHref`.
  *   - Every entry has a public link unless it is a private case study.
@@ -132,6 +132,27 @@ export const projects: Project[] = [
   // Selected — ranked
   // ---------------------------------------------------------------------------
   {
+    title: "FinChatAdvisor",
+    tier: "selected",
+    category: "Full-stack",
+    outcome:
+      "An AI-assisted financial literacy app: a React PWA, an Expo mobile client, and one Express API with real accounts and SQLite persistence.",
+    role: "Engineering: React PWA, Expo mobile app, Express API, shared contract, and CI gates",
+    summary:
+      "A financial literacy app with a chat coach, budgeting dashboard, learning games, and news, sharing one versioned API contract across web, mobile, and server.",
+    insight:
+      "Everything works without API keys: chat falls back to a deterministic offline guide, news to built-in articles, and quotes are labelled sample data, so the app never pretends to be live.",
+    proof: [
+      "68 server tests and 17 client tests, plus Playwright E2E and an axe-core audit over every route, all run in CI on Node 22",
+      "One JSON Schema contract covers 29 endpoints; a stale generated client fails the build before it can drift",
+    ],
+    tech: ["JavaScript", "React", "Express", "SQLite", "Expo"],
+    repoHref: "https://github.com/darderrdur17/FinChatAdvisor",
+    imageSrc: "/images/projects/finchatadvisor.jpg",
+    imageAlt:
+      "FinChatAdvisor home page: a FinBot chat preview beside income, spending and savings tiles with a budget health bar",
+  },
+  {
     title: "Forge",
     tier: "selected",
     category: "AI · Agents",
@@ -206,6 +227,27 @@ export const projects: Project[] = [
     imageSrc: "/images/projects/viraliq.jpg",
     imageAlt:
       "ViralIQ dashboard showing videos analysed, median views, country coverage and a publication-hour chart",
+  },
+  {
+    title: "CodeMentor",
+    tier: "selected",
+    category: "Mobile",
+    outcome:
+      "Project management, Orbital timesheet tracking, and AI-assisted code review for student developers, on iOS, Android, and web from one Expo codebase.",
+    role: "Engineering: Expo app, backend proxy, Supabase auth and sync, tests, and CI",
+    summary:
+      "A React Native and Expo app with project milestones, timesheets, and GitHub-backed AI code reviews, plus a server-side proxy that keeps model and OAuth secrets off the device.",
+    insight:
+      "The hard part was trust: model keys stay behind a proxy with rate limits, GitHub tokens live in SecureStore, and CI scans the full git history for secrets, because a student project that ships a key is worse than one that ships no AI.",
+    proof: [
+      "CI runs typecheck, zero-warning lint, Vitest unit tests, Jest component tests, a secret scan, a full-history Gitleaks scan, and a production web export on every push",
+      "OpenAI and GitHub OAuth secrets stay server-side behind a proxy with per-user and per-IP rate limits; GitHub tokens live in SecureStore, never AsyncStorage",
+    ],
+    tech: ["TypeScript", "React Native", "Expo", "Supabase", "OpenAI"],
+    source: "private",
+    imageSrc: "/images/projects/codementor.jpg",
+    imageAlt:
+      "CodeMentor dashboard: project, review and task totals above recent projects with progress bars and recent code reviews",
   },
   {
     title: "Blob Brawl",

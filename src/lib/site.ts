@@ -104,8 +104,8 @@ export const siteRoutes = [
     blurb: `${numberWord(projectCount)} projects, three featured`,
     // 53 chars
     title: "Projects — Full-Stack, AI & Data Work | Derren Winata",
-    // 129 chars
-    description: `${numberWord(projectCount)} projects: encrypted chat, trading systems, AI agents, realtime games, and exam practice. Problem, approach, proof for each.`,
+    // 136 chars
+    description: `${numberWord(projectCount)} projects: encrypted chat, trading systems, AI agents, fintech, exam practice, and realtime games. Problem, approach, proof for each.`,
   },
   {
     path: "/certifications",

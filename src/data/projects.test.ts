@@ -10,12 +10,12 @@ import {
 import { PROJECT_CATEGORIES } from "@/lib/projectMeta";
 
 describe("projects — curated portfolio data", () => {
-  it("selects 6 to 8 projects: 3 featured first, then 3 to 5 selected", () => {
+  it("selects 6 to 10 projects: 3 featured first, then 3 to 7 selected", () => {
     expect(projects.length).toBeGreaterThanOrEqual(6);
-    expect(projects.length).toBeLessThanOrEqual(8);
+    expect(projects.length).toBeLessThanOrEqual(10);
     expect(featuredProjects).toHaveLength(3);
     expect(selectedProjects.length).toBeGreaterThanOrEqual(3);
-    expect(selectedProjects.length).toBeLessThanOrEqual(5);
+    expect(selectedProjects.length).toBeLessThanOrEqual(7);
     // Featured entries must come first, in ranked order.
     expect(projects.slice(0, 3).every((p) => p.tier === "featured")).toBe(true);
     expect(projects.slice(3).every((p) => p.tier === "selected")).toBe(true);
