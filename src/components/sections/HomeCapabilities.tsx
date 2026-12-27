@@ -44,7 +44,7 @@ const capabilities: CapabilityGroup[] = [
       "RAG",
       "Prompt Engineering",
       "Snowflake GenAI",
-      "Databricks",
+      "Databricks Fundamentals",
     ],
   },
   {
